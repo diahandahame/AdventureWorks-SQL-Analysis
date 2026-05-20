@@ -219,7 +219,7 @@ ORDER BY Total_Sales DESC;
 
 SELECT 
 ppc.Name AS Category_Name,
-ppsc.Name Subcategory_Name,
+ppsc.Name AS Subcategory_Name,
 SUM(ssod.OrderQty*ssod.UnitPrice) AS Total_Sales
 FROM Sales.SalesOrderDetail ssod
 INNER JOIN Production.Product ppr
@@ -256,7 +256,7 @@ ORDER BY Total_Sales DESC;
 -- Objective: Display total sales per product for each region
 -- Recipient: Sales Management 
 
-SELECT  TOP 10 
+SELECT  
     sst.Name AS Region_Name,
     ppr.Name AS Product_Name,
     SUM(ssod.LineTotal) AS Total_Sales
@@ -271,13 +271,13 @@ SELECT  TOP 10
  ORDER BY Region_Name ASC, Total_Sales DESC 
 
 -- ===
--- -- Ex14 : Product rejection rate
+-- Ex14 : Product rejection rate
 -- Context  : The finance team wants to identify products with high rejection rates
 -- Objective: Calculate rejection rate per product Status 3 = Rejected purchase orders  used as proxy for product returns
 -- Recipient: Finance Team
 
 
-SELECT TOP 10
+SELECT
 	ppr.Name AS Product_Name,
 	SUM(ppod.OrderQty) AS Total_Sold,
 	SUM(CASE WHEN ppoh.status = 3 THEN ppod.OrderQty ELSE 0 END) AS Total_Returned,
@@ -288,19 +288,17 @@ ON ppod.PurchaseOrderID = ppoh.PurchaseOrderID
 INNER JOIN Production.Product ppr
 ON ppod.ProductID = ppr.ProductID
 GROUP BY ppr.Name
-ORDER BY Rejection_Rate_Pct ASC
+ORDER BY Rejection_Rate_Pct DESC
 
 
 -- ===
 -- Ex15 : Product profitability and least profitable products
 -- Objective: Identify profitable products and those not generating enough revenue
 -- Recipient: General Management
--- FR : Affiche le nom du produit, le revenu total, le coût total et la marge bénéficiaire %, trié du plus au moins rentable
 
-
-SELECT TOP 10
+SELECT 
 	ppr.Name AS Product_Name,
-    SUM(ssod.OrderQty) AS Total_Oders,
+    SUM(ssod.OrderQty) AS Total_Orders,
     SUM(ssod.OrderQty * (ssod.UnitPrice * (1 - ssod.UnitPriceDiscount))) AS Total_Revenue, 
     SUM(ssod.OrderQty * ppr.StandardCost) AS Total_Cost,
    SUM(ssod.OrderQty * (ssod.UnitPrice * (1 - ssod.UnitPriceDiscount)))
@@ -310,5 +308,5 @@ FROM sales.SalesOrderDetail ssod
 INNER JOIN Production.Product ppr
 ON ssod.ProductID = ppr.ProductID
 GROUP BY ppr.Name
-ORDER BY Margin_Rate_Pct ASC;
+ORDER BY Margin_Rate_Pct DESC;
 
